@@ -22,6 +22,15 @@ def tokens(value):
     return Counter(TOKEN.findall(value))
 
 
+def signature(value):
+    # Qt positional arguments may be reordered; unnumbered printf arguments
+    # must retain their order. Ambiguous formats remain review-only.
+    found = TOKEN.findall(value)
+    positional = Counter(t for t in found if re.fullmatch(r"%L?(?:n|[1-9][0-9]?)", t))
+    ordered = tuple(t for t in found if not re.fullmatch(r"%L?(?:n|[1-9][0-9]?)", t))
+    return positional, ordered
+
+
 def load(path):
     data = Path(path).read_bytes()
     # Native TS permits a bare <!DOCTYPE TS>, not custom entity definitions.
@@ -39,7 +48,11 @@ def index(root):
         name = text(ctx.find("name"))
         for msg in ctx.findall("message"):
             src = msg.find("source")
-            if not name or src is None or len(src) or msg.get("id"):
+            if (not name or src is None or len(src) or msg.get("id")
+                    or msg.get("numerus", "no") not in ("yes", "no")
+                    or len(msg.findall("source")) != 1
+                    or len(msg.findall("translation")) > 1
+                    or len(msg.findall("comment")) > 1):
                 raise ValueError("Unsupported or incomplete Qt message identity")
             key = (name, text(src), text(msg.find("comment")),
                    msg.get("numerus", "no"))
@@ -61,7 +74,7 @@ def usable(key, msg, plural_count):
             return False
     elif len(tr):
         return False
-    return all(text(f).strip() and tokens(text(f)) == tokens(key[1]) for f in forms)
+    return all(text(f).strip() and signature(text(f)) == signature(key[1]) for f in forms)
 
 
 def reconcile(template, native, common=None, plural_count=None):
@@ -69,6 +82,8 @@ def reconcile(template, native, common=None, plural_count=None):
         raise ValueError("Native catalogue must declare target language")
     if common is not None and common.get("language") != native.get("language"):
         raise ValueError("Shared and native language must match exactly")
+    if template.get("language", "").split("_")[0] != "en":
+        raise ValueError("Template must be the reviewed English source catalogue")
     output = deepcopy(template)
     output.set("language", native.get("language"))
     old, shared = index(native), index(common) if common is not None else {}
