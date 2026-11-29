@@ -4,7 +4,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from reconcile_catalogue import reconcile, index, tokens
+from reconcile_catalogue import reconcile, index, tokens, signature
 
 
 def catalogue(messages, language="es"):
@@ -68,6 +68,21 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(ET.tostring(reconcile(template, native)[0]),
                          ET.tostring(reconcile(template, native)[0]))
         self.assertEqual(ET.tostring(native), before)
+
+    def test_printf_order(self):
+        self.assertNotEqual(signature("%s %d"), signature("%d %s"))
+        self.assertEqual(signature("%1 %2"), signature("%2 %1"))
+        template = catalogue(message("%s %d"), "en")
+        native = catalogue(message("%s %d", "<translation>%d %s</translation>"))
+        self.assertEqual(reconcile(template, native)[1]["fallback"], 1)
+
+    def test_english_template_and_malformed_identity(self):
+        with self.assertRaises(ValueError):
+            reconcile(catalogue(message("Send"), "fr"), catalogue(message("Send")))
+        with self.assertRaises(ValueError):
+            index(catalogue(message("Send", attrs='numerus="invalid"')))
+        with self.assertRaises(ValueError):
+            index(catalogue(message("Send", "<translation>A</translation><translation>B</translation>")))
 
     def test_placeholder_multiplicity(self):
         self.assertNotEqual(tokens("%1 %1"), tokens("%1"))
