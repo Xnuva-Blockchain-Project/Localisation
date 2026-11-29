@@ -115,3 +115,7 @@ Catalogue migration, deterministic generation, comprehensive
 validation and Qt integration remain outstanding.
 
 No cryptocurrency release or production deployment is implied.
+
+## Portfolio scope — 29 November 2026
+
+Aurzola, Denzuve, Sestovi, Duprezo, Asveru and prospective Numoneta are intended independent adopters. Each needs its own reviewed identity manifest, grammar, generated resources and native Qt qualification. **29 November 2026 — sixth currency proposal:** [Numoneta (NUMT)](https://github.com/Xnuva-Blockchain-Project/Numoneta) is the separate proposed revival of the historical AMLToken/ABTC precursor blockchain. Historical SHA256d, genesis, ledger, keys and ownership are preserved; modernisation, prospective RandomX and monetary changes require independent qualification and explicit approval. No production release or activation is implied; the existing five-currency priorities remain unchanged.
