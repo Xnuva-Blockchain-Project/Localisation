@@ -77,7 +77,9 @@ function(xnuva_add_localisation target)
     add_custom_command(
         OUTPUT "${output}"
 
-        COMMAND "${Python3_EXECUTABLE}"
+        # Keep the pinned source checkout clean, including Python subprocesses.
+        COMMAND "${CMAKE_COMMAND}" -E env "PYTHONDONTWRITEBYTECODE=1"
+            "${Python3_EXECUTABLE}" -B
             "${module}/tools/build_qt_resource.py"
             --identity "${LOC_IDENTITY}"
             --source-inventory "${LOC_SOURCE_INVENTORY}"
